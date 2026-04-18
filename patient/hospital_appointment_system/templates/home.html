@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Appointment System</title>
+    <link rel="stylesheet" href="/hospital_appointment_system/static/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-container">
+                <h1>🏥 MediBook</h1>
+                <ul>
+                    <li><a href="/index.html" class="">navigation</a></li>
+                    <li><a href="/hospital_appointment_system/templates/home.html" class="active">Home</a></li>
+                    <li><a href="/hospital_appointment_system/templates/doctors.html">Hospitals</a></li>
+                    <li><a href="/hospital_appointment_system/templates/appointment.html">Book Appointment</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h2>Find the Best Doctor for Your Health</h2>
+            <p>Book appointments with top-rated doctors using our intelligent decision system</p>
+        </section>
+
+        <section class="recent-appointments" id="recent-appointments">
+            <h3>Recent Appointments</h3>
+            <div class="appointments-list" id="appointments-list">
+                <!-- Appointments will be displayed here -->
+            </div>
+        </section>
+
+        <section class="booking-section" id="appointment">
+            <h3>Book an Appointment</h3>
+            
+            <form id="appointment-form" class="booking-form">
+                <div class="form-group">
+                    <label for="patient-name">Your Name *</label>
+                    <input type="text" id="patient-name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="patient-phone">Phone Number *</label>
+                    <input type="tel" id="patient-phone" required placeholder="Enter your phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="patient-email">Email *</label>
+                    <input type="email" id="patient-email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="hospital">Select Hospital</label>
+                    <select id="hospital" required>
+                        <option value="">Choose a hospital</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="specialization">Specialization (Optional)</label>
+                    <select id="specialization">
+                        <option value="">Any Specialization</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="Family Medicine">Family Medicine</option>
+                    </select>
+                </div>
+
+                <button type="button" id="find-doctor-btn" class="btn-primary">Find Best Doctor</button>
+            </form>
+
+            <div id="doctor-suggestion" class="doctor-suggestion hidden">
+                <h4>Recommended Doctor</h4>
+                <div id="doctor-details" class="doctor-card"></div>
+                
+                <div class="alternative-doctors">
+                    <h5>Alternative Options:</h5>
+                    <div id="alternatives-list"></div>
+                </div>
+
+                <div class="booking-details hidden" id="booking-details">
+                    <div class="form-group">
+                        <label for="appointment-date">Appointment Date</label>
+                        <input type="date" id="appointment-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="appointment-time">Appointment Time</label>
+                        <select id="appointment-time" required>
+                            <option value="09:00 AM">09:00 AM</option>
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="11:00 AM">11:00 AM</option>
+                            <option value="02:00 PM">02:00 PM</option>
+                            <option value="03:00 PM">03:00 PM</option>
+                            <option value="04:00 PM">04:00 PM</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="confirm-booking-btn" class="btn-success">Confirm Booking</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 MediBook - Smart Healthcare Appointment System</p>
+    </footer>
+
+    <script src="/hospital_appointment_system/static/js/script.js"></script>
+</body>
+</html>

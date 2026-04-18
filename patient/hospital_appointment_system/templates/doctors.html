@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors - {{ hospital[1] }} | MediBook</title>
+    <link rel="stylesheet" href="/hospital_appointment_system/static/css/style.css">
+    <style>
+        /* Additional styles specific to doctors page */
+        .hospital-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .hospital-header h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .hospital-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .hospital-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .btn-filter {
+            background: #667eea;
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-filter:hover {
+            background: #764ba2;
+        }
+
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .doctor-card.unavailable {
+            opacity: 0.7;
+            filter: grayscale(0.5);
+        }
+
+        .doctor-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 1;
+        }
+
+        .badge-available {
+            background: #4caf50;
+            color: white;
+        }
+
+        .badge-unavailable {
+            background: #f44336;
+            color: white;
+        }
+
+        .doctor-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .doctor-avatar {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #667eea;
+            border: 3px solid white;
+        }
+
+        .doctor-name {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-specialization {
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .doctor-body {
+            padding: 1.5rem;
+        }
+
+        .doctor-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            color: #555;
+        }
+
+        .doctor-detail-item i {
+            width: 20px;
+            color: #667eea;
+        }
+
+        .doctor-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .rating-stars {
+            display: inline-flex;
+            gap: 0.2rem;
+        }
+
+        .rating-star {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        .rating-star.empty {
+            color: #ddd;
+        }
+
+        .rating-count {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .doctor-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-book {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-book:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn-book:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-view-profile {
+            flex: 1;
+            background: #f0f0f0;
+            color: #333;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-view-profile:hover {
+            background: #e0e0e0;
+        }
+
+        .no-doctors {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            grid-column: 1 / -1;
+        }
+
+        .no-doctors i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .availability-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .availability-available {
+            background: #4caf50;
+            box-shadow: 0 0 10px #4caf50;
+        }
+
+        .availability-unavailable {
+            background: #f44336;
+        }
+
+        @media (max-width: 768px) {
+            .filter-form {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .doctors-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-container">
+                <h1>🏥 MediBook</h1>
+                <ul>
+                    <li><a href="/hospital_appointment_system/templates/home.html">Home</a></li>
+                    <li><a href="/hospital_appointment_system/templates/hospitals.html">Hospitals</a></li>
+                    <li><a href="/hospital_appointment_system/templates/appointment.html">Book Appointment</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hospital Header -->
+        <div class="hospital-header">
+            <h2>{{ hospital[1] }}</h2>
+            <p>{{ hospital[2] }}</p>
+            <div class="hospital-info">
+                <span class="hospital-info-item">📞 {{ hospital[3] }}</span>
+                <span class="hospital-info-item">✉️ {{ hospital[4] }}</span>
+                <span class="hospital-info-item">⭐ {{ "%.1f"|format(hospital[5]) }} ({{ hospital[6] }} reviews)</span>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h3>Filter Doctors</h3>
+            <form class="filter-form" id="filter-form">
+                <div class="filter-group">
+                    <label for="specialization">Specialization</label>
+                    <select id="specialization" name="specialization">
+                        <option value="">All Specializations</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="Family Medicine">Family Medicine</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="availability">Availability</label>
+                    <select id="availability" name="availability">
+                        <option value="all">All Doctors</option>
+                        <option value="available">Available Only</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="sort-by">Sort By</label>
+                    <select id="sort-by" name="sort-by">
+                        <option value="rating">Rating (High to Low)</option>
+                        <option value="experience">Experience (High to Low)</option>
+                        <option value="name">Name (A to Z)</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn-filter" onclick="applyFilters()">Apply Filters</button>
+            </form>
+        </div>
+
+        <!-- Doctors Grid -->
+        <div class="doctors-grid" id="doctors-grid">
+            {% if doctors %}
+                {% for doctor in doctors %}
+                <div class="doctor-card {% if not doctor[8] %}unavailable{% endif %}" 
+                     data-specialization="{{ doctor[4] }}"
+                     data-available="{{ doctor[8] }}"
+                     data-rating="{{ doctor[6] }}"
+                     data-experience="{{ doctor[5] }}"
+                     data-name="{{ doctor[3] }}">
+                    
+                    <!-- Availability Badge -->
+                    <div class="doctor-badge {% if doctor[8] %}badge-available{% else %}badge-unavailable{% endif %}">
+                        {% if doctor[8] %}✓ Available{% else %}✗ Unavailable{% endif %}
+                    </div>
+
+                    <!-- Doctor Header -->
+                    <div class="doctor-header">
+                        <div class="doctor-avatar">
+                            👨‍⚕️
+                        </div>
+                        <h3 class="doctor-name">{{ doctor[3] }}</h3>
+                        <span class="doctor-specialization">{{ doctor[4] }}</span>
+                    </div>
+
+                    <!-- Doctor Body -->
+                    <div class="doctor-body">
+                        <div class="doctor-detail-item">
+                            <i>📅</i>
+                            <span>{{ doctor[5] }} years experience</span>
+                        </div>
+
+                        <div class="doctor-detail-item">
+                            <i>🎓</i>
+                            <span>{{ doctor[7] }}</span>
+                        </div>
+
+                        <!-- Rating -->
+                        <div class="doctor-rating">
+                            <div class="rating-stars">
+                                {% for i in range(5) %}
+                                    {% if i < doctor[6]|int %}
+                                        <span class="rating-star">★</span>
+                                    {% else %}
+                                        <span class="rating-star empty">★</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span class="rating-count">({{ doctor[7] }} reviews)</span>
+                        </div>
+
+                        <!-- Availability Indicator -->
+                        <div class="doctor-detail-item">
+                            {% if doctor[8] %}
+                                <span class="availability-indicator availability-available"></span>
+                                <span>Available for appointments</span>
+                            {% else %}
+                                <span class="availability-indicator availability-unavailable"></span>
+                                <span>Currently not available</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="doctor-actions">
+                            {% if doctor[8] %}
+                                <button class="btn-book" onclick="bookDoctor({{ doctor[0] }}, '{{ doctor[3] }}', {{ hospital[0] }}, '{{ hospital[1] }}')">
+                                    Book Appointment
+                                </button>
+                            {% else %}
+                                <button class="btn-book" disabled>Not Available</button>
+                            {% endif %}
+                            <button class="btn-view-profile" onclick="viewDoctorProfile({{ doctor[0] }})">
+                                View Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-doctors">
+                    <i>👨‍⚕️</i>
+                    <h3>No Doctors Found</h3>
+                    <p>There are no doctors available at this hospital at the moment.</p>
+                    <a href="/hospitals" class="btn-primary" style="display: inline-block; margin-top: 1rem;">Back to Hospitals</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Book Appointment</h2>
+            <form id="modal-booking-form">
+                <input type="hidden" id="modal-doctor-id">
+                <input type="hidden" id="modal-hospital-id">
+                
+                <div class="form-group">
+                    <label>Doctor</label>
+                    <input type="text" id="modal-doctor-name" readonly class="readonly-field">
+                </div>
+
+                <div class="form-group">
+                    <label>Hospital</label>
+                    <input type="text" id="modal-hospital-name" readonly class="readonly-field">
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-patient-name">Your Name *</label>
+                    <input type="text" id="modal-patient-name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-patient-phone">Phone Number *</label>
+                    <input type="tel" id="modal-patient-phone" required placeholder="Enter your phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-patient-email">Email *</label>
+                    <input type="email" id="modal-patient-email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal-appointment-date">Appointment Date *</label>
+                        <input type="date" id="modal-appointment-date" required min="{{ now().strftime('%Y-%m-%d') }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-appointment-time">Appointment Time *</label>
+                        <select id="modal-appointment-time" required>
+                            <option value="">Select time</option>
+                            <option value="09:00 AM">09:00 AM</option>
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="11:00 AM">11:00 AM</option>
+                            <option value="02:00 PM">02:00 PM</option>
+                            <option value="03:00 PM">03:00 PM</option>
+                            <option value="04:00 PM">04:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-symptoms">Symptoms (Optional)</label>
+                    <textarea id="modal-symptoms" rows="3" placeholder="Describe your symptoms"></textarea>
+                </div>
+
+                <button type="button" class="btn-primary" onclick="confirmModalBooking()">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 MediBook - Smart Healthcare Appointment System</p>
+    </footer>
+
+    <script src="/hospital_appointment_system/static/js/script.js"></script>
+    <script>
+        let currentFilters = {
+            specialization: '',
+            availability: 'all',
+            sortBy: 'rating'
+        };
+
+        function applyFilters() {
+            currentFilters.specialization = document.getElementById('specialization').value;
+            currentFilters.availability = document.getElementById('availability').value;
+            currentFilters.sortBy = document.getElementById('sort-by').value;
+
+            filterAndSortDoctors();
+        }
+
+        function filterAndSortDoctors() {
+            const doctorCards = document.querySelectorAll('.doctor-card');
+            let visibleDoctors = [];
+
+            // Apply filters
+            doctorCards.forEach(card => {
+                let visible = true;
+
+                // Filter by specialization
+                if (currentFilters.specialization) {
+                    if (card.dataset.specialization !== currentFilters.specialization) {
+                        visible = false;
+                    }
+                }
+
+                // Filter by availability
+                if (currentFilters.availability === 'available') {
+                    if (card.dataset.available !== '1') {
+                        visible = false;
+                    }
+                }
+
+                card.style.display = visible ? 'block' : 'none';
+                if (visible) {
+                    visibleDoctors.push(card);
+                }
+            });
+
+            // Sort doctors
+            const grid = document.getElementById('doctors-grid');
+            const doctorsArray = Array.from(visibleDoctors);
+
+            doctorsArray.sort((a, b) => {
+                switch(currentFilters.sortBy) {
+                    case 'rating':
+                        return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+                    case 'experience':
+                        return parseInt(b.dataset.experience) - parseInt(a.dataset.experience);
+                    case 'name':
+                        return a.dataset.name.localeCompare(b.dataset.name);
+                    default:
+                        return 0;
+                }
+            });
+
+            // Reorder DOM
+            doctorsArray.forEach(card => {
+                grid.appendChild(card);
+            });
+        }
+
+        function bookDoctor(doctorId, doctorName, hospitalId, hospitalName) {
+            document.getElementById('modal-doctor-id').value = doctorId;
+            document.getElementById('modal-doctor-name').value = doctorName;
+            document.getElementById('modal-hospital-id').value = hospitalId;
+            document.getElementById('modal-hospital-name').value = hospitalName;
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('modal-appointment-date').min = today;
+            
+            openModal();
+        }
+
+        function viewDoctorProfile(doctorId) {
+            // In a real application, this would navigate to doctor's profile page
+            alert('Doctor profile view feature coming soon!');
+        }
+
+        function openModal() {
+            document.getElementById('booking-modal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('booking-modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('modal-booking-form').reset();
+        }
+
+        function confirmModalBooking() {
+            const doctorId = document.getElementById('modal-doctor-id').value;
+            const doctorName = document.getElementById('modal-doctor-name').value;
+            const hospitalId = document.getElementById('modal-hospital-id').value;
+            const hospitalName = document.getElementById('modal-hospital-name').value;
+            const patientName = document.getElementById('modal-patient-name').value;
+            const patientPhone = document.getElementById('modal-patient-phone').value;
+            const patientEmail = document.getElementById('modal-patient-email').value;
+            const appointmentDate = document.getElementById('modal-appointment-date').value;
+            const appointmentTime = document.getElementById('modal-appointment-time').value;
+            const symptoms = document.getElementById('modal-symptoms').value;
+
+            // Validation
+            if (!patientName || !patientPhone || !patientEmail || !appointmentDate || !appointmentTime) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(patientEmail)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+
+            // Phone validation
+            const phoneRegex = /^\d{10}$/;
+            if (!phoneRegex.test(patientPhone.replace(/\D/g, ''))) {
+                alert('Please enter a valid 10-digit phone number');
+                return;
+            }
+
+            const appointmentData = {
+                doctor_id: doctorId,
+                doctor_name: doctorName,
+                hospital_id: hospitalId,
+                hospital_name: hospitalName,
+                patient_name: patientName,
+                patient_phone: patientPhone,
+                patient_email: patientEmail,
+                appointment_date: appointmentDate,
+                appointment_time: appointmentTime,
+                symptoms: symptoms
+            };
+
+            // Show loading state
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.innerHTML = '<span class="loading"></span> Booking...';
+            btn.disabled = true;
+
+            fetch('/book_appointment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(appointmentData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Appointment booked successfully! Check your email for confirmation.');
+                    closeModal();
+                    addToRecentAppointments(appointmentData);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error booking appointment. Please try again.');
+            })
+            .finally(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('booking-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize filters on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            applyFilters();
+        });
+    </script>
+</body>
+</html>

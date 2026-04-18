@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospitals - MediBook</title>
+    <link rel="stylesheet" href="/hospital_appointment_system/static/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-container">
+                <h1>🏥 MediBook</h1>
+                <ul>
+                    <li><a href="/hospital_appointment_system/templates/home.html">Home</a></li>
+                    <li><a href="/hospital_appointment_system/templates/hospitals.html" class="active">Hospitals</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hospitals-list">
+            <h2>Our Partner Hospitals</h2>
+            <div class="hospital-grid">
+                {% for hospital in hospitals %}
+                <div class="hospital-card">
+                    <h3>{{ hospital[1] }}</h3>
+                    <p><strong>Address:</strong> {{ hospital[2] }}</p>
+                    <p><strong>Phone:</strong> {{ hospital[3] }}</p>
+                    <p><strong>Email:</strong> {{ hospital[4] }}</p>
+                    <div class="rating">
+                        <span>Rating: {{ "%.1f"|format(hospital[5]) }}/5.0</span>
+                        <span>({{ hospital[6] }} reviews)</span>
+                    </div>
+                    <div class="rating-stars" data-hospital-id="{{ hospital[0] }}">
+                        <span class="star" data-rating="1">★</span>
+                        <span class="star" data-rating="2">★</span>
+                        <span class="star" data-rating="3">★</span>
+                        <span class="star" data-rating="4">★</span>
+                        <span class="star" data-rating="5">★</span>
+                    </div>
+                    <a href="/hospital_appointment_system/templates/appointment.html" class="btn-view">View Doctors</a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <script src="/hospital_appointment_system/static/js/script.js"></script>
+</body>
+</html>
